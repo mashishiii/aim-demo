@@ -225,6 +225,46 @@ function show(name) {
 }
 function setCrosshair(on) { $('crosshair').classList.toggle('hidden', !on); }
 
+// classic + crosshair: 4 short lines with a center gap, thin dark outline, snapped to device pixels
+const CROSS = { length: 6, thickness: 2, gap: 3, outline: 1, color: '#2ee6d6', outlineColor: 'rgba(0, 0, 0, 0.85)' };
+function drawCrosshair() {
+  const cv = $('crosshair');
+  const dpr = window.devicePixelRatio || 1;
+  const px = (v) => Math.max(1, Math.round(v * dpr));   // CSS px -> whole device px
+  const len = px(CROSS.length), th = px(CROSS.thickness), gap = px(CROSS.gap), ol = px(CROSS.outline);
+  const half = gap + len + ol + 1;
+  const size = half * 2;                                  // device px, even
+  cv.width = size; cv.height = size;
+  cv.style.width = (size / dpr) + 'px'; cv.style.height = (size / dpr) + 'px';
+  // center on the middle of the viewport, snapped to the device pixel grid
+  const devW = Math.round(innerWidth * dpr), devH = Math.round(innerHeight * dpr);
+  const left = Math.round(devW / 2) - half, top = Math.round(devH / 2) - half;
+  cv.style.left = (left / dpr) + 'px'; cv.style.top = (top / dpr) + 'px';
+  const g = cv.getContext('2d');
+  g.clearRect(0, 0, size, size);
+  const c = half;                                         // center boundary (size is even)
+  const a0 = c - Math.floor(th / 2);                       // thickness band start
+  const rects = [
+    [a0, c - gap - len, th, len],   // top
+    [a0, c + gap, th, len],         // bottom
+    [c - gap - len, a0, len, th],   // left
+    [c + gap, a0, len, th],         // right
+  ];
+  g.fillStyle = CROSS.outlineColor;
+  for (const [x, y, w, h] of rects) g.fillRect(x - ol, y - ol, w + ol * 2, h + ol * 2);
+  g.fillStyle = CROSS.color;
+  for (const [x, y, w, h] of rects) g.fillRect(x, y, w, h);
+}
+drawCrosshair();
+window.addEventListener('resize', drawCrosshair);
+if (window.matchMedia) {
+  const watchDpr = () => {
+    const mq = window.matchMedia('(resolution: ' + (window.devicePixelRatio || 1) + 'dppx)');
+    mq.addEventListener('change', () => { drawCrosshair(); watchDpr(); }, { once: true });
+  };
+  watchDpr();
+}
+
 function setState(s) {
   state = s; stateT = performance.now(); lastInput = stateT;
   show(s === S.TITLE ? 'title' : s === S.PAUSE ? 'pause' : s === S.RESULT ? 'result' : null);

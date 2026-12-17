@@ -1,6 +1,6 @@
 {
   "name": "aim-demo",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "店頭デモ用のグリッドショット エイム練習アプリ",
   "author": "mashishiii",
   "license": "MIT",
@@ -31,7 +31,12 @@
     "win": {
       "icon": "assets/icon.ico",
       "target": [
-        { "target": "portable", "arch": ["x64"] }
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
       ],
       "artifactName": "AimDemo-${version}-portable.exe"
     },

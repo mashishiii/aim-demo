@@ -35,14 +35,9 @@ h1 span{color:var(--accent)}
 .scores li.me::before{color:var(--accent)}
 .scores .empty{color:#557077;font-size:14px}
 
-/* crosshair */
-#crosshair{position:fixed;left:50%;top:50%;width:0;height:0;pointer-events:none;z-index:5}
-#crosshair .dot{position:absolute;left:-2.5px;top:-2.5px;width:5px;height:5px;border-radius:50%;background:#eafffd;box-shadow:0 0 0 1.5px rgba(0,0,0,.75),0 0 5px rgba(0,0,0,.8)}
-#crosshair .l{position:absolute;background:var(--accent);box-shadow:0 0 0 1px rgba(0,0,0,.7),0 0 3px rgba(0,0,0,.9)}
-#crosshair .t,#crosshair .b{width:3px;height:10px;left:-1.5px}
-#crosshair .l,#crosshair .r{height:3px;width:10px;top:-1.5px}
-#crosshair .t{top:-18px}#crosshair .b{top:8px}
-#crosshair .l{left:-18px}#crosshair .r{left:8px}
+/* crosshair: drawn on a canvas in device pixels (see drawCrosshair in game.src.js) */
+#crosshair{position:fixed;left:0;top:0;pointer-events:none;z-index:5}
+
 #hitmarker{position:fixed;left:50%;top:50%;width:0;height:0;pointer-events:none;z-index:6;animation:hm .16s ease-out forwards}
 #hitmarker i{position:absolute;width:9px;height:2px;background:#fff}
 #hitmarker i:nth-child(1){transform:translate(-15px,-15px) rotate(45deg)}
