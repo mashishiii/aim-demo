@@ -1,0 +1,28 @@
+import { chromium } from '/usr/local/lib/pnpm/5/.pnpm/playwright-core@1.59.1/node_modules/playwright-core/index.mjs';
+const browser = await chromium.connectOverCDP('http://localhost:9333');
+const ctx = browser.contexts()[0];
+const page = ctx.pages()[0];
+const errors = [];
+page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') errors.push(m.type() + ': ' + m.text()); });
+page.on('pageerror', e => errors.push('pageerror: ' + e.message));
+console.log('size', await page.evaluate(() => [innerWidth, innerHeight, !!window.aimdemo, location.protocol]));
+console.log('state', await page.evaluate(() => window.__aim.state));
+await page.screenshot({ path: 'screens/electron_01_title.png' });
+await page.mouse.click(700, 400);
+await page.waitForTimeout(800);
+console.log('after click', await page.evaluate(() => [window.__aim.state, window.__aim.stats.locked, document.pointerLockElement && document.pointerLockElement.id]));
+await page.waitForTimeout(3000);
+console.log('later', await page.evaluate(() => [window.__aim.state, window.__aim.stats.locked]));
+await page.screenshot({ path: 'screens/electron_02_play.png' });
+// real pointer-lock mouse look: move mouse and see camera change
+const before = await page.evaluate(() => window.__aim.targetScreenPositions());
+await page.mouse.move(700, 400); await page.mouse.move(760, 420, { steps: 5 });
+await page.waitForTimeout(200);
+const after = await page.evaluate(() => window.__aim.targetScreenPositions());
+console.log('targets before', JSON.stringify(before), 'after', JSON.stringify(after));
+await page.keyboard.press('Escape');
+await page.waitForTimeout(500);
+console.log('after esc', await page.evaluate(() => [window.__aim.state, window.__aim.stats.locked]));
+await page.screenshot({ path: 'screens/electron_03_pause.png' });
+console.log('errors', JSON.stringify(errors));
+await browser.close().catch(()=>{});

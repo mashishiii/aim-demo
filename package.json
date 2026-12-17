@@ -1,0 +1,50 @@
+{
+  "name": "aim-demo",
+  "version": "0.1.0",
+  "description": "店頭デモ用のグリッドショット エイム練習アプリ",
+  "author": "mashishiii",
+  "license": "MIT",
+  "private": true,
+  "main": "electron/main.js",
+  "scripts": {
+    "build:web": "esbuild src/renderer/game.src.js --bundle --minify --format=iife --target=chrome120 --outfile=src/renderer/game.js",
+    "start": "npm run build:web && electron .",
+    "start:windowed": "npm run build:web && electron . --windowed",
+    "web": "npm run build:web && python3 -m http.server 8765 --directory src/renderer",
+    "dist:win": "npm run build:web && electron-builder --win portable --x64"
+  },
+  "build": {
+    "appId": "io.github.mashishiii.aimdemo",
+    "productName": "AimDemo",
+    "directories": {
+      "output": "release-artifacts"
+    },
+    "files": [
+      "electron/**",
+      "src/renderer/index.html",
+      "src/renderer/style.css",
+      "src/renderer/game.js",
+      "src/renderer/favicon.svg",
+      "assets/icon.png"
+    ],
+    "asar": true,
+    "win": {
+      "icon": "assets/icon.ico",
+      "target": [
+        { "target": "portable", "arch": ["x64"] }
+      ],
+      "artifactName": "AimDemo-${version}-portable.exe"
+    },
+    "portable": {
+      "artifactName": "AimDemo-${version}-portable.exe"
+    }
+  },
+  "devDependencies": {
+    "electron": "45.8.1",
+    "electron-builder": "26.18.0",
+    "esbuild": "^0.28.2"
+  },
+  "dependencies": {
+    "three": "0.182.0"
+  }
+}

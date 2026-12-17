@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self'">
+<title>AIM DEMO</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="crosshair" class="hidden"><i class="dot"></i><i class="l t"></i><i class="l b"></i><i class="l l"></i><i class="l r"></i></div>
+<div id="hitmarker" class="hidden"><i></i><i></i><i></i><i></i></div>
+<div id="countdown" class="hidden"></div>
+<div id="notice" class="hidden"></div>
+
+<!-- HUD -->
+<div id="hud" class="hidden">
+  <div class="hud-block left"><div class="k">スコア</div><div class="v" id="hud-score">0</div></div>
+  <div class="hud-block center"><div class="k">残り</div><div class="v" id="hud-time">60.0</div><div class="bar"><i id="hud-bar"></i></div></div>
+  <div class="hud-block right"><div class="k">命中率</div><div class="v" id="hud-acc">--%</div></div>
+</div>
+
+<!-- Title -->
+<section id="title" class="screen">
+  <div class="brand">
+    <div class="eyebrow">AIM TRAINER</div>
+    <h1>AIM <span>DEMO</span></h1>
+    <div class="sub">グリッドショット</div>
+  </div>
+  <div class="start" id="start-prompt">クリックでスタート</div>
+  <div class="sens" id="sens-box">
+    <label for="sens">感度 <span id="sens-val">1.00</span></label>
+    <input type="range" id="sens" min="0.2" max="3" step="0.05" value="1">
+  </div>
+  <div class="scores" id="scores-title">
+    <div class="scores-h">ハイスコア</div>
+    <ol id="scores-list"></ol>
+  </div>
+  <div class="quit-hint">終了は Ctrl+Shift+Q</div>
+</section>
+
+<!-- Pause -->
+<section id="pause" class="screen hidden">
+  <div class="pause-title">ポーズ</div>
+  <div class="start">クリックで再開</div>
+</section>
+
+<!-- Results -->
+<section id="result" class="screen hidden">
+  <div class="eyebrow">RESULT</div>
+  <div class="result-score" id="res-score">0</div>
+  <div class="newbest hidden" id="res-best">ハイスコア更新</div>
+  <div class="stats">
+    <div><div class="k">ヒット</div><div class="v" id="res-hits">0</div></div>
+    <div><div class="k">命中率</div><div class="v" id="res-acc">0%</div></div>
+    <div><div class="k">1秒あたり</div><div class="v" id="res-tps">0.00</div></div>
+    <div><div class="k">順位</div><div class="v" id="res-rank">-</div></div>
+  </div>
+  <div class="scores result-scores">
+    <div class="scores-h">ハイスコア</div>
+    <ol id="scores-list-result"></ol>
+  </div>
+  <div class="return"><span id="return-sec">10</span> 秒後にタイトルへ戻ります<span class="dim">　クリックですぐ戻る</span></div>
+</section>
+
+<script src="game.js"></script>
+</body>
+</html>

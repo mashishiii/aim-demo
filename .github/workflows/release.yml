@@ -1,0 +1,37 @@
+name: Build Windows exe
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run dist:win
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AimDemo-windows-portable
+          path: release-artifacts/*.exe
+      - name: Attach exe to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        env:
+          GH_TOKEN: \${{ github.token }}
+        run: |
+          if gh release view "\${GITHUB_REF_NAME}" >/dev/null 2>&1; then
+            gh release upload "\${GITHUB_REF_NAME}" release-artifacts/*.exe --clobber
+          else
+            gh release create "\${GITHUB_REF_NAME}" release-artifacts/*.exe --title "\${GITHUB_REF_NAME}" --generate-notes
+          fi

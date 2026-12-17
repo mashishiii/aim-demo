@@ -1,0 +1,11 @@
+import { chromium } from '/usr/local/lib/pnpm/5/.pnpm/playwright-core@1.59.1/node_modules/playwright-core/index.mjs';
+const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', headless: true, args: ['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'] });
+const page = await browser.newPage();
+page.on('console', m => console.log('console', m.type(), m.text()));
+page.on('pageerror', e => console.log('pageerror', e.message));
+page.on('request', r => console.log('req', r.url()));
+await page.goto('http://localhost:8765/index.html?test=1');
+await page.waitForTimeout(1500);
+console.log(await page.evaluate(() => performance.getEntriesByType('resource').map(e => [e.name, e.transferSize, e.duration])));
+console.log(await page.evaluate(() => [typeof window.__aim, document.scripts.length, [...document.scripts].map(s=>s.src)]));
+await browser.close();
