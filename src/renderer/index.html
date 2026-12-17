@@ -32,8 +32,12 @@
   </div>
   <div class="start" id="start-prompt">クリックでスタート</div>
   <div class="sens" id="sens-box">
-    <label for="sens">感度 <span id="sens-val">1.00</span></label>
-    <input type="range" id="sens" min="0.2" max="3" step="0.05" value="1">
+    <label for="sens">感度（VALORANT） <span id="sens-val">0.40</span></label>
+    <div class="sens-row">
+      <button type="button" id="sens-minus" tabindex="-1" aria-label="感度を下げる">−</button>
+      <input type="range" id="sens" min="0.05" max="2" step="0.01" value="0.40">
+      <button type="button" id="sens-plus" tabindex="-1" aria-label="感度を上げる">＋</button>
+    </div>
   </div>
   <div class="scores" id="scores-title">
     <div class="scores-h">ハイスコア</div>

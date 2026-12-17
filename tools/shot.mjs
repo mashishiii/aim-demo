@@ -18,11 +18,12 @@ console.log('state', await st(), await page.evaluate(() => document.getElementBy
 await page.screenshot({ path: 'screens/02_countdown.png' });
 await page.waitForFunction(() => window.__aim.state === 'play', null, { timeout: 8000 });
 await page.waitForTimeout(300);
+await page.screenshot({ path: 'screens/03_gameplay.png' });
 // aim at targets via test hook and click; add a few misses
 for (let i = 0; i < 14; i++) {
   await page.evaluate((i) => window.__aim.lookAt(i % 3), i);
   await page.waitForTimeout(60);
-  if (i === 0) await page.screenshot({ path: 'screens/03_gameplay.png' });
+  if (i === 0) { await page.screenshot({ path: 'screens/03_aimed.png' }); }
   await page.mouse.down(); await page.mouse.up();
   if (i % 4 === 3) { await page.evaluate(() => { window.__aim.lookAt(0); }); await page.mouse.move(5, 5); }
   if (i % 4 === 3) { // force a miss: look far away

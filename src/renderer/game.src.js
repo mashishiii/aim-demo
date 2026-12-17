@@ -9,10 +9,13 @@ const RADIUS = 0.40;
 const WALL_Z = -9.5;
 const COLS = [-2.8, -1.4, 0, 1.4, 2.8];
 const ROWS = [1.25, 2.45, 3.65];
-const BASE_SENS = 0.0022;     // rad per mouse count at sensitivity 1.00
+// VALORANT sensitivity: 0.07 degrees of rotation per mouse count at sens 1.00
+const VAL_DEG_PER_COUNT = 0.07;
+const SENS_MIN = 0.05, SENS_MAX = 2.0, SENS_STEP = 0.01, SENS_DEFAULT = 0.40;
 const HIT_SCORE = 100;
 const HS_KEY = 'aimdemo.highscores.v1';
-const SENS_KEY = 'aimdemo.sens.v1';
+const SENS_KEY = 'aimdemo.sens.v2';   // v2 = VALORANT scale
+const SENS_KEY_OLD = 'aimdemo.sens.v1';
 
 const params = new URLSearchParams(location.search);
 const TEST = params.get('test') === '1';
@@ -28,7 +31,14 @@ function loadScores() {
   catch { return []; }
 }
 function saveScores(a) { try { localStorage.setItem(HS_KEY, JSON.stringify(a.slice(0, 10))); } catch {} }
-let sens = (() => { const v = parseFloat(localStorage.getItem(SENS_KEY)); return isFinite(v) ? Math.min(3, Math.max(0.2, v)) : 1; })();
+const clampSens = (v) => Math.round(Math.min(SENS_MAX, Math.max(SENS_MIN, v)) * 100) / 100;
+let sens = (() => {
+  // old v0.1.0 scale (0.2-3.0, default 1.00) is not comparable: drop it and start from the default
+  try { localStorage.removeItem(SENS_KEY_OLD); } catch {}
+  const raw = (() => { try { return localStorage.getItem(SENS_KEY); } catch { return null; } })();
+  const v = raw === null ? NaN : parseFloat(raw);
+  return isFinite(v) ? clampSens(v) : SENS_DEFAULT;
+})();
 
 function fmtDate(t) { const d = new Date(t); return (d.getMonth() + 1) + '/' + d.getDate(); }
 function renderScores(ol, highlightIdx = -1) {
@@ -56,7 +66,18 @@ renderer.toneMappingExposure = 1.05;
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x070b10);
 scene.fog = new THREE.Fog(0x070b10, 26, 60);
-const camera = new THREE.PerspectiveCamera(75, innerWidth / innerHeight, 0.05, 100);
+const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.05, 100);
+// VALORANT FOV: 103 deg horizontal at 16:9, Hor+ for wider screens; narrower than 16:9 keeps the 16:9 vertical FOV
+const VAL_HFOV = 103 * Math.PI / 180;
+const VAL_VFOV_16_9 = 2 * Math.atan(Math.tan(VAL_HFOV / 2) / (16 / 9));
+function applyFov() {
+  const aspect = innerWidth / innerHeight;
+  camera.aspect = aspect;
+  const vfov = aspect >= 16 / 9 ? 2 * Math.atan(Math.tan(VAL_HFOV / 2) / aspect) : VAL_VFOV_16_9;
+  camera.fov = vfov * 180 / Math.PI;
+  camera.updateProjectionMatrix();
+}
+applyFov();
 camera.rotation.order = 'YXZ';
 camera.position.set(0, 1.65, 0);
 let yaw = 0, pitch = 0;
@@ -357,7 +378,7 @@ document.addEventListener('mousemove', (e) => {
   // first move after (re)acquiring the lock: some browsers report a jump, ignore it
   if (!mouseActive) { mouseActive = true; return; }
   if (state !== S.PLAY && state !== S.COUNTDOWN) return;
-  const k = BASE_SENS * sens;
+  const k = VAL_DEG_PER_COUNT * sens * Math.PI / 180;   // rad per raw mouse count
   yaw -= e.movementX * k;
   pitch -= e.movementY * k;
   const lim = Math.PI / 2 - 0.05;
@@ -429,14 +450,29 @@ window.addEventListener('keydown', (e) => {
   }
 }, true);
 
-// sensitivity slider
+// sensitivity slider (VALORANT scale)
 const sensEl = $('sens'), sensVal = $('sens-val');
-sensEl.value = String(sens); sensVal.textContent = sens.toFixed(2);
-sensEl.addEventListener('input', () => { sens = parseFloat(sensEl.value); sensVal.textContent = sens.toFixed(2); try { localStorage.setItem(SENS_KEY, String(sens)); } catch {} });
+function setSens(v, save = true) {
+  sens = clampSens(v);
+  sensEl.value = String(sens);
+  sensVal.textContent = sens.toFixed(2);
+  if (save) { try { localStorage.setItem(SENS_KEY, String(sens)); } catch {} }
+}
+setSens(sens, false);
+sensEl.addEventListener('input', () => setSens(parseFloat(sensEl.value)));
 sensEl.addEventListener('change', () => sensEl.blur());
+for (const [id, dir] of [['sens-minus', -1], ['sens-plus', 1]]) {
+  $(id).addEventListener('click', (e) => { e.stopPropagation(); setSens(sens + dir * SENS_STEP); });
+}
+// arrow keys adjust sensitivity on the title screen (Left/Down -0.01, Right/Up +0.01)
+window.addEventListener('keydown', (e) => {
+  if (state !== S.TITLE || e.ctrlKey || e.altKey || e.metaKey) return;
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); setSens(sens - SENS_STEP); }
+  else if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); setSens(sens + SENS_STEP); }
+});
 
 window.addEventListener('resize', () => {
-  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  applyFov();
   renderer.setSize(innerWidth, innerHeight);
 });
 
@@ -510,6 +546,9 @@ requestAnimationFrame(frame);
 
 // test hook for automated checks
 window.__aim = {
+  get sens() { return sens; },
+  get fov() { return { vfov: camera.fov, hfov: 2 * Math.atan(Math.tan(camera.fov * Math.PI / 360) * camera.aspect) * 180 / Math.PI, aspect: camera.aspect }; },
+  get view() { return { yaw, pitch }; },
   get state() { return state; },
   get stats() { return { hits, shots, score, fps, locked: locked() }; },
   get lastResult() { return lastResult; },
