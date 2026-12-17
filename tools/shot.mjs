@@ -30,7 +30,6 @@ for (let i = 0; i < 14; i++) {
   }
   await page.waitForTimeout(120);
   if (i === 5) await page.screenshot({ path: 'screens/03b_gameplay_hit.png' });
-  console.log('rot', i, await page.evaluate(() => { const c = window.__aim.cam(); return c; }));
 }
 // deliberate misses
 for (let k = 0; k < 3; k++) {
